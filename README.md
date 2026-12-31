@@ -17,13 +17,23 @@
 - `CODE_OF_CONDUCT.md`: 行動規範
 - `SUPPORT.md`: サポート方針
 - `PULL_REQUEST_TEMPLATE.md`: pull request テンプレート
-- `ISSUE_TEMPLATE/config.yml`: issue 作成時の案内
+- [`.github/ISSUE_TEMPLATE/config.yml`](.github/ISSUE_TEMPLATE/config.yml): Issue 作成時の案内
 
 ## 優先順位
 
 各リポジトリに同じ種類のファイルが存在する場合は、リポジトリ側のファイルが優先されます。
 
 たとえば、あるリポジトリに `SECURITY.md` がある場合、そのリポジトリではこの Organization 共通の `SECURITY.md` ではなく、リポジトリ固有の `SECURITY.md` が使われます。
+
+### Issue 作成画面での確認
+
+リポジトリ名が `.github` でも、その中に `.github/ISSUE_TEMPLATE/` ディレクトリが必要です。利用先の同じパスに有効なテンプレートまたは設定ファイルが 1 つでもあれば、共通のテンプレートと設定はすべて適用されません。共通の連絡先も必要な場合は、利用先の設定にも記載します。
+
+1. このリポジトリの既定ブランチに設定が反映された後、独自テンプレート・設定がない組織内のリポジトリで **Issues → New issue** を開きます。
+2. 「セキュリティ報告」を選び、[共通の報告手順](SECURITY.md) が開くことを確認します。
+3. 選択画面に戻り、**Blank issue** から空の入力画面を開けることを確認します。検証では何も送信せずに閉じます。
+
+参考にした GitHub Docs は[共通ファイルの優先順位](https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/creating-a-default-community-health-file)と[テンプレート選択画面の設定](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/configuring-issue-templates-for-your-repository#configuring-the-template-chooser)です。
 
 ## 検証用リポジトリ
 
