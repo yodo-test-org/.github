@@ -29,24 +29,27 @@ default community health files は、対象リポジトリに同種のファイ�
 
 例:
 
-- 各リポジトリに `SECURITY.md` がない場合、`.github/SECURITY.md` が使われる。
+- 各リポジトリに固有の `SECURITY.md` がない場合、同じ Organization の `.github` リポジトリにある共通の `SECURITY.md` が使われる。
 - 各リポジトリに独自の `SECURITY.md` がある場合、リポジトリ側が優先される。
 
 つまり、`.github` リポジトリは「全社共通の最低ライン」を配布する場所です。個別プロダクトの事情がある場合は、各リポジトリ側で上書きします。
 
-## 公開範囲の選択肢
+## 既定ファイルの提供元を決める
 
-企業運用では、次の 3 パターンを検討します。
+GitHub.com では、同じ Organization の既定ファイルの提供元は **`<organization>/.github` の 1 つ** です。公開範囲を変えても同名のリポジトリを追加できません。まず既存の `.github` とアカウント種別を確認します。
 
-| パターン | visibility | 主な用途 |
+| Organization の種類 | `.github` の公開範囲 | 適用範囲 |
 | --- | --- | --- |
-| 外部公開 | public | OSS、外部利用者、脆弱性報告者向け |
-| 内部公開 | internal | Enterprise 内の全社員・全メンバー向け |
-| 非公開 | private | 限定チームだけの内部運用資料向け |
+| Enterprise Managed Users を利用する組織 | internal | 同じ組織が所有するリポジトリ |
+| それ以外の対象組織 | public | 同じ組織が所有するリポジトリ。非公開の利用先も含む |
+
+利用先の公開範囲ごとに提供元を切り替える機能はありません。既存の設定が[GitHub の要件](https://docs.github.com/en/enterprise-cloud@latest/communities/setting-up-your-project-for-healthy-contributions/creating-a-default-community-health-file)と異なる場合は、内容と影響範囲を点検してから扱いを決めます。GitHub Enterprise Server では導入している版の資料を確認してください。
+
+社内向けの手順書は別名のリポジトリに置き、閲覧権限のある人が参照します。そこに置いた文書は各リポジトリに自動適用されません。
 
 ## 外部公開で運用する場合
 
-`.github` リポジトリを public にします。
+ここでは、上の表で public が該当する組織を想定します。
 
 ### 向いているケース
 
@@ -92,7 +95,7 @@ default community health files は、対象リポジトリに同種のファイ�
 
 ### 具体的な運用
 
-1. `.github` リポジトリを public で作成する。
+1. 既存の public `.github` を利用する。未作成の場合だけ、所有者を確認して作成する。
 2. `SECURITY.md` には外部報告者向けの最小限の手順を書く。
 3. `CONTRIBUTING.md` には OSS contribution の受け入れ条件を書く。
 4. `CODE_OF_CONDUCT.md` を置く。
@@ -120,9 +123,9 @@ default community health files は、対象リポジトリに同種のファイ�
     github-repository-operations.md
 ```
 
-## 内部公開で運用する場合
+## 社内標準を共有する場合
 
-Enterprise 環境では、internal repository を使える場合があります。internal repository は enterprise member から参照できます。
+社内の手順書には `github-governance` などの別名を使います。Enterprise 全体に共有できる資料で、internal を利用できる場合は internal にします。閲覧者を絞る場合や internal が使えない場合は private を選びます。
 
 ### 向いているケース
 
@@ -148,7 +151,7 @@ Enterprise 環境では、internal repository を使える場合があります�
 - 外部 contributor や security researcher には見えない。
 - public OSS の `SECURITY.md` としては不十分。
 - GitHub.com の通常 Organization では internal visibility が使えない場合がある。
-- Enterprise Server では、internal `.github` から issue / pull request template が組織全体適用されない制約がある。
+- 別名のリポジトリに置くだけでは、利用先の Issue 作成画面や Security タブに表示されない。
 
 ### 内部公開に向く内容
 
@@ -167,25 +170,19 @@ Enterprise 環境では、internal repository を使える場合があります�
 
 ### 具体的な運用
 
-1. Enterprise 配下の Organization に internal `.github` を作る。
-2. 社内向け `SECURITY.md` を置く。
-3. 社内向け `CONTRIBUTING.md` に開発プロセスを書く。
-4. `docs/` に repository 作成、権限管理、security feature の運用資料を置く。
-5. 外部公開用 `.github` が別に必要な場合は public `.github` と internal `.github` を分ける。
-6. 社内リンク、Slack channel、当番表などは internal 側にのみ書く。
-7. Organization owner / security manager / platform team を CODEOWNERS で review 必須にする。
+1. Organization の `.github` には、上の表の公開範囲で共有できる既定ファイルだけを置く。
+2. `github-governance` の `docs/` に開発プロセス、リポジトリ作成、権限管理、社内の報告手順をまとめる。
+3. 権限のあるメンバーに、社内向けの案内から手順書へのリンクを共有する。個別のポリシーを自動表示したい利用先には、そのリポジトリで共有できる `SECURITY.md` を置く。
+4. 当番表や連絡先など閲覧者を限定する資料は、別途 private の `security-operations` で管理する。
+5. Organization owner / security manager / platform team を CODEOWNERS で review 必須にする。
 
 ### 注意点
 
-internal `.github` は社内向けには便利ですが、外部に見せるべき security policy の代わりにはなりません。
+Enterprise Managed Users を利用する組織でも、internal の `.github` から共通で表示する内容と、担当者だけが読む資料を分けます。
 
-public repository を運用する企業では、外部向け public `.github` と、社内向け internal / private docs を分ける構成が現実的です。
+## 限定チームで運用する場合
 
-## 非公開で運用する場合
-
-`.github` リポジトリを private にする運用です。
-
-ただし、default community health files の配布元としては private `.github` は適していません。GitHub Docs でも private `.github` は default community health files の適用対象としてサポートされないと説明されています。
+限定チームの手順書は private の `security-operations` などで扱います。private の `.github` は既定ファイルの提供元にできません。
 
 ### 向いているケース
 
@@ -211,17 +208,14 @@ public repository を運用する企業では、外部向け public `.github` �
 - 外部利用者に `SECURITY.md` が見えない。
 - Organization profile には使えない。
 - public repo の issue / PR 体験を改善できない。
-- `.github` という名前により、特殊 repo としての期待と実態がズレやすい。
 - 外部の security researcher は報告方法を見つけられないため、別途 public な案内が必要になる。
 - public repository の Security タブや issue 作成導線で、非公開の `SECURITY.md` を外部向け案内として使うことはできない。
 
 ### 具体的な運用
 
-1. private `.github` を default community health files 用には使わない。
-2. private にしたい資料は、別名の private repo に置くことを検討する。
-3. 例: `security-operations`, `github-governance`, `developer-platform-docs`
-4. public `.github` には外部向け最小限の案内だけ置く。
-5. private repo には詳細な運用資料、内部 escalation、監査手順を置く。
+1. 手順の利用者と閲覧権限を確認する。
+2. `security-operations` に詳細な運用資料、内部 escalation、監査手順を置く。
+3. 組織共通の `.github` には、利用者が必要とする報告窓口と案内を置く。
 
 ## `SECURITY.md` の公開範囲別メリット
 
@@ -322,26 +316,26 @@ public repository を運用する企業では、外部向け public `.github` �
 
 ### 推奨分離
 
-企業では、次の 3 層に分けるのが扱いやすいです。
+公開リポジトリを持つ組織では、次の 3 層に分けるのが扱いやすいです。
 
 | 層 | visibility | SECURITY.md の役割 |
 | --- | --- | --- |
 | 外部向け | public | 外部報告者向けの入口 |
-| 社内標準 | internal | 社内開発者向けの報告・triage 標準 |
+| 社内標準 | internal または private | 社内開発者向けの報告・triage 標準 |
 | 運用詳細 | private | security team 向け runbook |
 
 この分離により、外部に必要な情報は公開し、社内に必要な情報は共有し、限定すべき情報は閉じることができます。
 
 ## 企業での推奨構成
 
-public repository を持つ企業では、次の構成を推奨します。
+同じ Organization 内での構成例です。`.github` の公開範囲はアカウント種別で決まります。
 
-| リポジトリ | visibility | 役割 |
+| リポジトリ | visibility | 参照方法 |
 | --- | --- | --- |
-| `.github` | public | 外部向け profile / SECURITY / contribution / templates |
-| `.github-private` | private | member-only Organization profile |
-| `github-governance` | internal or private | 社内 GitHub 運用ルール |
-| `security-operations` | private | セキュリティ対応の詳細手順 |
+| `.github` | Enterprise Managed Users の組織は internal、その他の対象組織は public | 固有の設定がない利用先に既定ファイルを自動適用。public の場合は公開プロフィールにも利用 |
+| `.github-private` | private | [メンバー向けプロフィール](https://docs.github.com/en/organizations/collaborating-with-groups-in-organizations/customizing-your-organizations-profile)を表示。既定ファイルの提供元には使えない |
+| `github-governance` | internal または private | 権限のあるメンバーが社内の運用ルールを手動で参照 |
+| `security-operations` | private | 担当チームが詳細手順を手動で参照 |
 
 ## `.github` に置くべきもの
 
@@ -454,13 +448,13 @@ public repository では、可能な限り Private vulnerability reporting を�
 
 ## 判断基準
 
-迷った場合は、次の基準で判断します。
+外部公開する組織で資料の置き場に迷った場合は、次の基準で判断します。
 
 | 質問 | yes の場合 |
 | --- | --- |
 | 外部利用者や OSS contributor が読む必要があるか | public `.github` に置く |
 | 脆弱性報告者が読む必要があるか | public `.github/SECURITY.md` に置く |
-| 社員全員が読む必要があるか | internal repo に置く |
+| 社員全員が読む必要があるか | `github-governance` の閲覧範囲を確認して置く |
 | 限定チームだけが読むべきか | private repo に置く |
 | 攻撃者に有利な詳細を含むか | public には置かない |
 | 個人名や内部連絡先を含むか | public には置かない |
@@ -471,9 +465,9 @@ public repository では、可能な限り Private vulnerability reporting を�
 
 推奨は次の分離です。
 
-1. public `.github`: 外部向けの最低限の共通ポリシー。
-2. internal governance repo: 社内向け GitHub 標準。
-3. private security operations repo: セキュリティ対応の詳細手順。
+1. 組織の種類に応じた 1 つの `.github` で共通の既定ファイルを提供する。
+2. `github-governance` で社内標準を共有する。
+3. `security-operations` で担当チームの詳細手順を管理する。
 
 この分離により、外部から必要な情報は見える状態にしつつ、内部運用の詳細は守れます。
 
