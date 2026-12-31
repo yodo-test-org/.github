@@ -111,8 +111,9 @@ default community health files は、対象リポジトリに同種のファイ�
   CODE_OF_CONDUCT.md
   SUPPORT.md
   PULL_REQUEST_TEMPLATE.md
-  ISSUE_TEMPLATE/
-    config.yml
+  .github/
+    ISSUE_TEMPLATE/
+      config.yml
   profile/
     README.md
   docs/
